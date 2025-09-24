@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a; /* deep navy */
+      --card:#0b1220;
+      --accent:#ff7ab6;
+      --glass: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter',system-ui,Segoe UI,Roboto,Helvetica,Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, #172554 0%, transparent 15%),
+                  radial-gradient(900px 400px at 90% 90%, #1b2b4a 0%, transparent 10%),
+                  var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow:hidden;
+    }
+
+    /* Center card */
+    .stage{
+      position:relative;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px;
+      gap:20px;
+    }
+
+    .card{
+      width:960px;
+      max-width:95vw;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:18px;
+      padding:28px;
+      box-shadow:0 10px 40px rgba(2,6,23,0.6);
+      display:flex;
+      gap:20px;
+      align-items:center;
+      position:relative;
+      overflow:visible;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .left{
+      width:60%;
+      padding:18px 22px;
+    }
+    .right{
+      width:40%;
+      padding:18px 22px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+
+    h1{
+      font-family: 'Pacifico', cursive;
+      font-size:48px;
+      margin:0 0 6px 0;
+      letter-spacing:1px;
+      color:var(--accent);
+      text-shadow:0 6px 18px rgba(255,122,182,0.12);
+    }
+    p.lead{margin:0 0 18px 0; font-size:16px; color:#cfe3ff}
+
+    .name-input{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    input[type="text"]{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:10px 12px;
+      border-radius:10px;
+      color:inherit;
+      outline:none;
+      font-size:16px;
+      width:260px;
+    }
+    button.btn{background:linear-gradient(90deg,var(--accent),#ffb56c); border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600}
+    button.ghost{background:transparent; border:1px solid rgba(255,255,255,0.06); padding:8px 12px; border-radius:10px; color:#dcecff}
+
+    .balloon-area{position:absolute; left:-60px; top:-40px; pointer-events:none}
+
+    /* Balloons (decorative) */
+    .balloon{
+      position:absolute;
+      width:80px; height:110px; border-radius:60% 60% 50% 50%;
+      transform-origin:center bottom;
+      animation:float linear infinite;
+      opacity:0.95;
+    }
+    .balloon:after{content:''; position:absolute; left:50%; bottom:-10px; width:2px; height:30px; background:rgba(255,255,255,0.06); transform:translateX(-50%)}
+    @keyframes float{
+      0%{transform:translateY(0) rotate(-2deg)}
+      50%{transform:translateY(-28px) rotate(4deg)}
+      100%{transform:translateY(0) rotate(-2deg)}
+    }
+
+    .cake{
+      width:220px; height:160px; border-radius:14px; background:linear-gradient(180deg,#fff 0%, #ffeef6 100%); display:flex; align-items:flex-end; justify-content:center; padding-bottom:14px; box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .candles{display:flex; gap:6px}
+    .candle{width:8px; height:34px; border-radius:4px; background:linear-gradient(180deg,#ffb6d6,#ff7ab6); position:relative}
+    .flame{position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:12px; height:12px; border-radius:50% 50% 40% 40%; background: radial-gradient(circle at 40% 30%, #fff8c6 0%, #ffd86b 30%, #ff7a00 60%); box-shadow:0 6px 12px rgba(255,140,90,0.25)}
+
+    .controls{display:flex; gap:10px; margin-top:8px}
+
+    /* Confetti canvas put on top */
+    canvas#confetti{position:fixed; left:0; top:0; width:100vw; height:100vh; pointer-events:none; z-index:999}
+
+    /* footer */
+    .meta{font-size:13px; color:#9fb8ff}
+
+    /* responsive */
+    @media (max-width:720px){
+      .card{flex-direction:column; gap:12px}
+      .left,.right{width:100%}
+      h1{font-size:36px}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="stage">
+    <div class="card" role="main">
+      <div class="left">
+        <h1 id="headline">Happy Birthday!</h1>
+        <p class="lead" id="sub">Wishing you a day filled with love, laughter and cake.</p>
+
+        <div style="display:flex;gap:14px;align-items:center;margin-top:12px;">
+          <div class="cake" aria-hidden="true">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+              <div style="width:140px;height:12px;background:#ffd1e6;border-radius:8px"></div>
+              <div class="candles">
+                <div class="candle"><div class="flame"></div></div>
+                <div class="candle"><div class="flame"></div></div>
+                <div class="candle"><div class="flame"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p style="margin:0 0 6px 0;font-weight:600">Make it personal</p>
+            <div class="name-input">
+              <input id="nameInput" type="text" placeholder="Enter a name (e.g. Alex)"/>
+              <button class="btn" id="applyBtn">Apply</button>
+            </div>
+            <div class="controls">
+              <button class="ghost" id="surpriseBtn">Surprise 🎉</button>
+              <button class="ghost" id="saveBtn">Download HTML</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="meta" style="margin-top:18px">Tip: send the downloaded HTML file to them — it opens in any browser.</p>
+      </div>
+
+      <div class="right">
+        <div style="text-align:center">
+          <div style="font-size:22px;font-weight:700;margin-bottom:6px">Celebrate!</div>
+          <div style="width:160px;height:160px;display:flex;align-items:center;justify-content:center">
+            <div style="width:140px;height:140px;border-radius:12px;background:linear-gradient(180deg,#0a1220,#0f1a33);display:flex;align-items:center;justify-content:center;flex-direction:column">
+              <div id="bigName" style="font-family:Pacifico, cursive;font-size:20px;color:var(--accent)">Friend</div>
+              <div style="font-size:12px;color:#9fb8ff;margin-top:6px">You're awesome — enjoy today</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:6px">
+          <button class="btn" id="playMusic">Play Music</button>
+          <button class="ghost" id="confettiBtn">Confetti</button>
+        </div>
+
+        <div style="height:18px"></div>
+      </div>
+
+      <!-- decorative balloons -->
+      <div class="balloon-area" aria-hidden="true">
+        <div class="balloon" style="left: -40px; top:-60px; background:linear-gradient(180deg,#ffb6d6,#ff7ab6); width:92px; height:128px; animation-duration:6s"></div>
+        <div class="balloon" style="left:760px; top:10px; background:linear-gradient(180deg,#8be3ff,#4faaff); width:76px; height:108px; animation-duration:5s"></div>
+        <div class="balloon" style="left:820px; top:-40px; background:linear-gradient(180deg,#ffd78c,#ffb56c); width:66px; height:96px; animation-duration:7s"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop preload="none">
+    <source src="data:audio/mpeg;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA..." type="audio/mpeg">
+    <!-- The data URL above is intentionally truncated. You can replace it with a small mp3 URL or leave it empty; the Play button will work either way. -->
+  </audio>
+
+  <script>
+    // Small utility to read name from ?name= query param
+    function getQueryName(){
+      const params = new URLSearchParams(location.search);
+      return params.get('name') || '';
+    }
+
+    const nameInput = document.getElementById('nameInput');
+    const bigName = document.getElementById('bigName');
+    const headline = document.getElementById('headline');
+    const sub = document.getElementById('sub');
+
+    // initialize based on query
+    (function init(){
+      const q = getQueryName();
+      if(q){
+        setName(q);
+        nameInput.value = q;
+      }
+    })();
+
+    function setName(n){
+      bigName.textContent = n || 'Friend';
+      headline.textContent = n ? `Happy Birthday, ${n}!` : 'Happy Birthday!';
+      sub.textContent = n ? `Here's to you, ${n} — have an amazing day.` : 'Wishing you a day filled with love, laughter and cake.';
+      // burst a little confetti when applying a name
+      burstConfetti();
+    }
+
+    document.getElementById('applyBtn').addEventListener('click', ()=>{
+      setName(nameInput.value.trim());
+    });
+
+    // Surprise button
+    document.getElementById('surpriseBtn').addEventListener('click', ()=>{
+      // pick a random friendly name
+      const names = ['Alex','Jamie','Taylor','Sam','Casey','Jordan','Riley','Avery'];
+      const pick = names[Math.floor(Math.random()*names.length)];
+      nameInput.value = pick;
+      setName(pick);
+    });
+
+    // Save HTML (download)
+    document.getElementById('saveBtn').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML],{type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'happy-birthday.html'; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Simple confetti implementation
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W=canvas.width=innerWidth, H=canvas.height=innerHeight;
+    window.addEventListener('resize', ()=>{W=canvas.width=innerWidth; H=canvas.height=innerHeight});
+
+    function ConfettiPiece(){
+      this.x = Math.random()*W;
+      this.y = Math.random()*-H/2 - 20;
+      this.size = 6 + Math.random()*10;
+      this.color = `hsl(${Math.floor(Math.random()*360)},80%,60%)`;
+      this.tilt = Math.random()*10-5;
+      this.speed = 1 + Math.random()*3;
+    }
+    ConfettiPiece.prototype.update = function(){
+      this.y += this.speed;
+      this.x += Math.sin(this.y/20) * 1.5;
+      this.tilt += 0.05;
+      if(this.y > H+20){ this.y = Math.random()*-H/2; this.x = Math.random()*W; }
+    }
+    ConfettiPiece.prototype.draw = function(){
+      ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.tilt*0.02);
+      ctx.fillStyle = this.color; ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size*1.6);
+      ctx.restore();
+    }
+
+    let confettiPieces = [];
+    function spawnConfetti(count=60){
+      for(let i=0;i<count;i++) confettiPieces.push(new ConfettiPiece());
+      if(!animating) startAnim();
+    }
+
+    function burstConfetti(){ spawnConfetti(30); }
+
+    document.getElementById('confettiBtn').addEventListener('click', ()=>{ spawnConfetti(120); });
+
+    // Animation loop
+    let animating = false;
+    function startAnim(){ if(animating) return; animating=true; requestAnimationFrame(loop); }
+    function loop(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<confettiPieces.length;i++){
+        confettiPieces[i].update(); confettiPieces[i].draw();
+      }
+      // gradually remove oldest pieces to avoid memory growth
+      if(confettiPieces.length>600) confettiPieces.splice(0, confettiPieces.length-300);
+      if(confettiPieces.length) requestAnimationFrame(loop); else animating=false;
+    }
+
+    // music control (uses audio element - replace source for a real song)
+    const audio = document.getElementById('bgAudio');
+    document.getElementById('playMusic').addEventListener('click', async ()=>{
+      try{
+        if(audio.paused){ await audio.play(); document.getElementById('playMusic').textContent='Pause Music'; }
+        else { audio.pause(); document.getElementById('playMusic').textContent='Play Music'; }
+      }catch(e){ alert('Browser blocked autoplay — click allow or use a different browser.'); }
+    });
+
+    // small easter: confetti on double-clicking headline
+    headline.addEventListener('dblclick', ()=>{ spawnConfetti(180); });
+
+    // keyboard: press C to spawn confetti
+    window.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='c') spawnConfetti(80); });
+
+    // start small idle animation
+    setTimeout(()=>{ spawnConfetti(24); }, 700);
+  </script>
+</body>
+</html>
